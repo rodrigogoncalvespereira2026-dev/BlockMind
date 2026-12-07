@@ -354,8 +354,10 @@
     return { rows: rows, cols: cols, cells: Object.keys(lookups).map(Number) };
   }
 
-  /** Quantas linhas/colunas fechariam se a peça caísse em (row, col). */
-  function previewLines(piece, row, col) {
+  var previewMarked = [];
+
+  /** Células das linhas/colunas que fechariam se a peça caísse em (row, col). */
+  function previewClears(piece, row, col) {
     var occ = state.board.slice();
     var k, r, c;
 
@@ -363,35 +365,63 @@
       occ[(row + piece.cells[k][0]) * SIZE + (col + piece.cells[k][1])] = true;
     }
 
-    var count = 0;
+    var cells = [];
+    var lines = 0;
+
     for (r = 0; r < SIZE; r++) {
       var rowFull = true;
       for (c = 0; c < SIZE; c++) {
         if (!occ[r * SIZE + c]) { rowFull = false; break; }
       }
-      if (rowFull) count++;
+      if (rowFull) {
+        lines++;
+        for (c = 0; c < SIZE; c++) cells.push(r * SIZE + c);
+      }
     }
     for (c = 0; c < SIZE; c++) {
       var colFull = true;
       for (r = 0; r < SIZE; r++) {
         if (!occ[r * SIZE + c]) { colFull = false; break; }
       }
-      if (colFull) count++;
+      if (colFull) {
+        lines++;
+        for (r = 0; r < SIZE; r++) cells.push(r * SIZE + c);
+      }
     }
-    return count;
+
+    return { cells: cells, count: lines };
+  }
+
+  function clearPreviewMarks() {
+    for (var i = 0; i < previewMarked.length; i++) {
+      var el = cellEls[previewMarked[i]];
+      el.classList.remove('will-clear');
+      el.style.removeProperty('--pv');
+    }
+    previewMarked.length = 0;
+  }
+
+  /* A linha que vai desaparecer já fica com a cor da peça que tens na mão
+     (como no Block Blast), antes de a largares. */
+  function showPreviewColour(piece, preview) {
+    clearPreviewMarks();
+    if (!preview) return;
+
+    for (var i = 0; i < preview.cells.length; i++) {
+      var at = preview.cells[i];
+      if (!state.board[at]) continue;  // as células da própria peça vêem-se no fantasma
+      var el = cellEls[at];
+      el.style.setProperty('--pv', piece.color);
+      el.classList.add('will-clear');
+      previewMarked.push(at);
+    }
   }
 
   /* Aviso "vais limpar N linhas / COMBO ×N" enquanto arrastas. */
-  function updateComboChip(piece, row, col, valid) {
+  function updateComboChip(count) {
     if (!comboChipEl) return;
 
-    if (!valid) {
-      comboChipEl.hidden = true;
-      return;
-    }
-
-    var count = previewLines(piece, row, col);
-    if (count < 1) {
+    if (!count) {
       comboChipEl.hidden = true;
       return;
     }
@@ -603,7 +633,10 @@
       // Aviso de encaixe inválido sem mexer no desenho da peça: só a opacidade
       // de uma camada muda, o que não obriga a repintar os blocos.
       if (tintEl) tintEl.classList.toggle('is-on', overBoard && !d.valid);
-      updateComboChip(d.piece, row, col, d.valid);
+
+      var preview = d.valid ? previewClears(d.piece, row, col) : null;
+      showPreviewColour(d.piece, preview);
+      updateComboChip(preview ? preview.count : 0);
     }
   }
 
@@ -637,6 +670,7 @@
     pendingMove = null;
     tintEl = null;
     if (comboChipEl) comboChipEl.hidden = true;
+    clearPreviewMarks();
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('pointercancel', onPointerUp);

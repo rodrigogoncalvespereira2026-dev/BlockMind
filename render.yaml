@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: blockmind
+    runtime: static
+    branch: main
+    # Junta o jogo (assets do APK) e os ficheiros de atualização numa pasta
+    # publicada; o repositório em si é um projeto Gradle, não tem package.json.
+    buildCommand: mkdir -p public && cp -r app/src/main/assets/. public/ && cp version.json public/ && cp *.apk public/
+    staticPublishPath: public

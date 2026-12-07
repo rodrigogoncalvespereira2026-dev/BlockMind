@@ -138,6 +138,7 @@
   var ghostEl = null;
   var rafId = 0;
   var pendingMove = null;
+  var targetCells = [];
 
   /* ------------------ Utilitários ------------------ */
 
@@ -526,8 +527,10 @@
 
     // Sobre o tabuleiro a peça assenta exatamente nas células onde vai cair:
     // há um único desenho da peça, sem cópia de pré-visualização.
-    var gx = overBoard ? d.boardRect.left + col * d.cell : freeX;
-    var gy = overBoard ? d.boardRect.top + row * d.cell : freeY;
+    // Valores inteiros: deslocar a camada em meias unidades obriga o WebView a
+    // voltar a rasterizar o fantasma a cada frame.
+    var gx = Math.round(overBoard ? d.boardRect.left + col * d.cell : freeX);
+    var gy = Math.round(overBoard ? d.boardRect.top + row * d.cell : freeY);
 
     // Só escreve no DOM quando a posição muda mesmo: sobre o tabuleiro a peça
     // salta de célula em célula, por isso a maioria dos eventos não mexe nada.
@@ -541,7 +544,7 @@
       d.row = row;
       d.col = col;
       d.valid = overBoard && canPlace(d.piece, row, col);
-      ghostEl.classList.toggle('ghost--bad', overBoard && !d.valid);
+      markTargets(d.piece, row, col, overBoard, d.valid);
     }
   }
 
@@ -552,6 +555,31 @@
     var point = pendingMove;
     pendingMove = null;
     if (point) moveGhostAt(point.x, point.y);
+  }
+
+  /* Marca no tabuleiro as células onde a peça vai cair. O fantasma mantém
+     sempre o mesmo desenho: quem indica "não cabe" é o realce das células, e
+     assim não há repintura da peça arrastada enquanto o dedo se move. */
+  function clearTargets() {
+    for (var i = 0; i < targetCells.length; i++) {
+      cellEls[targetCells[i]].classList.remove('is-target', 'is-bad');
+    }
+    targetCells.length = 0;
+  }
+
+  function markTargets(piece, row, col, overBoard, valid) {
+    clearTargets();
+    if (!overBoard) return;
+
+    for (var k = 0; k < piece.cells.length; k++) {
+      var r = row + piece.cells[k][0];
+      var c = col + piece.cells[k][1];
+      if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) continue;
+      var at = r * SIZE + c;
+      cellEls[at].classList.add('is-target');
+      if (!valid) cellEls[at].classList.add('is-bad');
+      targetCells.push(at);
+    }
   }
 
   function onPointerMove(event) {
@@ -573,6 +601,7 @@
   function endDrag(commit) {
     if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
     pendingMove = null;
+    clearTargets();
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('pointercancel', onPointerUp);

@@ -730,10 +730,22 @@ body.is-playing .bg-fx { display: none; }
 
 .cell.pop::before { animation: blockPop 0.3s cubic-bezier(0.25, 1.4, 0.45, 1) both; }
 
-/* Encaixe inválido: a própria peça arrastada fica vermelha. */
-.ghost--bad .pcell {
-  background: var(--danger);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+/* Realce das células onde a peça vai cair (verde/branco quando cabe,
+   vermelho quando não cabe). O fantasma arrastado nunca muda de desenho. */
+.cell.is-target::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 26%;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cell.is-target.is-bad::after {
+  background: rgba(255, 93, 114, 0.26);
+  box-shadow: inset 0 0 0 2px rgba(255, 93, 114, 0.75);
 }
 
 .cell.clearing::before { animation: blockClear 0.3s cubic-bezier(0.3, 0.7, 0.35, 1) forwards; }

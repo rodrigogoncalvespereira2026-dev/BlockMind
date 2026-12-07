@@ -760,6 +760,49 @@ body.is-playing .bg-fx { display: none; }
   100% { transform: scale(0.1) rotate(9deg); opacity: 0; filter: brightness(2.8); }
 }
 
+/* Aviso de combo / linha a limpar, por baixo do tabuleiro */
+.combo-chip {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  z-index: 4;
+  padding: 7px 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  color: #eafff9;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background:
+    linear-gradient(180deg, rgba(20, 60, 50, 0.92), rgba(10, 26, 30, 0.94)) padding-box,
+    linear-gradient(140deg, rgba(95, 220, 155, 0.9), rgba(111, 224, 255, 0.6)) border-box;
+  box-shadow:
+    0 10px 24px -14px rgba(95, 220, 155, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  animation: comboIn 0.18s ease-out both;
+  pointer-events: none;
+}
+
+.combo-chip[hidden] { display: none; }
+
+.combo-chip.is-combo {
+  color: #fff6dd;
+  background:
+    linear-gradient(180deg, rgba(70, 40, 20, 0.94), rgba(30, 16, 34, 0.95)) padding-box,
+    linear-gradient(140deg, #ffd25e, #ff9a5c 45%, #ff7aa8 80%) border-box;
+  box-shadow:
+    0 12px 28px -12px rgba(255, 154, 92, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+@keyframes comboIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.94); }
+  to   { opacity: 1; transform: translateX(-50%); }
+}
+
 /* Camada de efeitos sobre o tabuleiro */
 .fx-layer {
   position: absolute;
@@ -1529,6 +1572,7 @@ body.is-playing .bg-fx { display: none; }
   .modal,
   .overlay,
   .update-card,
+  .combo-chip,
   .cell.pop::before,
   .beam,
   .spark,

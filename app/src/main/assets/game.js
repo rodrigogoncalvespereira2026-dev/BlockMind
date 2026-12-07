@@ -102,6 +102,8 @@
   var boardFrameEl = document.getElementById('board-frame');
   var trayEl = document.getElementById('tray');
   var fxLayerEl = document.getElementById('fx-layer');
+  var comboChipEl = document.getElementById('combo-chip');
+  var comboChipTextEl = document.getElementById('combo-chip-text');
   var gameScoreEl = document.getElementById('game-score');
   var gameBestEl = document.getElementById('game-best');
   var menuBestEl = document.getElementById('menu-best');
@@ -352,6 +354,57 @@
     return { rows: rows, cols: cols, cells: Object.keys(lookups).map(Number) };
   }
 
+  /** Quantas linhas/colunas fechariam se a peça caísse em (row, col). */
+  function previewLines(piece, row, col) {
+    var occ = state.board.slice();
+    var k, r, c;
+
+    for (k = 0; k < piece.cells.length; k++) {
+      occ[(row + piece.cells[k][0]) * SIZE + (col + piece.cells[k][1])] = true;
+    }
+
+    var count = 0;
+    for (r = 0; r < SIZE; r++) {
+      var rowFull = true;
+      for (c = 0; c < SIZE; c++) {
+        if (!occ[r * SIZE + c]) { rowFull = false; break; }
+      }
+      if (rowFull) count++;
+    }
+    for (c = 0; c < SIZE; c++) {
+      var colFull = true;
+      for (r = 0; r < SIZE; r++) {
+        if (!occ[r * SIZE + c]) { colFull = false; break; }
+      }
+      if (colFull) count++;
+    }
+    return count;
+  }
+
+  /* Aviso "vais limpar N linhas / COMBO ×N" enquanto arrastas. */
+  function updateComboChip(piece, row, col, valid) {
+    if (!comboChipEl) return;
+
+    if (!valid) {
+      comboChipEl.hidden = true;
+      return;
+    }
+
+    var count = previewLines(piece, row, col);
+    if (count < 1) {
+      comboChipEl.hidden = true;
+      return;
+    }
+
+    if (comboChipTextEl) {
+      comboChipTextEl.textContent = count > 1
+        ? 'Combo ×' + count
+        : 'Vai limpar 1 linha';
+    }
+    comboChipEl.classList.toggle('is-combo', count > 1);
+    comboChipEl.hidden = false;
+  }
+
   /* ------------------ Ecrã de jogo ------------------ */
 
   function fitBoard() {
@@ -550,6 +603,7 @@
       // Aviso de encaixe inválido sem mexer no desenho da peça: só a opacidade
       // de uma camada muda, o que não obriga a repintar os blocos.
       if (tintEl) tintEl.classList.toggle('is-on', overBoard && !d.valid);
+      updateComboChip(d.piece, row, col, d.valid);
     }
   }
 
@@ -582,6 +636,7 @@
     if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
     pendingMove = null;
     tintEl = null;
+    if (comboChipEl) comboChipEl.hidden = true;
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('pointercancel', onPointerUp);

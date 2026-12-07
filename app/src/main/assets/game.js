@@ -9,7 +9,6 @@
   var SIZE = 8;
   var LS_SETTINGS = 'blockmind.settings.v1';
   var LS_STATS = 'blockmind.stats.v1';
-  var LS_UPDATE_DISMISSED = 'blockmind.update.dismissed.v1';
 
   var COLORS = ['#4ad9e4', '#7d9bff', '#a97bf5', '#ff9a5c', '#ffd25e', '#5fdc9b', '#ff7aa8'];
 
@@ -771,42 +770,21 @@
   /* ------------------ Atualizações ------------------ */
 
   var updateApkUrl = '';
-  var updateKey = '';
 
+  /** Aviso de versão nova no menu principal (não interrompe a partida). */
   function showUpdate(versionName, apkUrl) {
     updateApkUrl = apkUrl || '';
-    updateKey = String(versionName || apkUrl || '');
 
-    var textEl = document.getElementById('update-text');
-    if (textEl) {
-      textEl.textContent = versionName
-        ? 'A versão ' + versionName + ' já está disponível. Atualiza para receberes as novidades.'
-        : 'Há uma nova versão do Block Mind pronta a instalar.';
+    var versionEl = document.getElementById('update-card-version');
+    if (versionEl) {
+      versionEl.textContent = versionName
+        ? 'A versão ' + versionName + ' já está pronta a instalar'
+        : 'Há uma versão nova pronta a instalar';
     }
 
-    if (drag) endDrag(false);
-    document.getElementById('update-overlay').hidden = false;
+    var card = document.getElementById('update-card');
+    if (card) card.hidden = false;
   }
-
-  function hideUpdate() {
-    document.getElementById('update-overlay').hidden = true;
-  }
-
-  function setUpdateStatus(text) {
-    var el = document.getElementById('update-status');
-    if (el) el.textContent = text;
-  }
-
-  /** Resposta do lado Android à verificação de atualizações. */
-  window.onUpdateResult = function (status, versionName) {
-    if (status === 'atualizado') {
-      setUpdateStatus('Já tens a versão mais recente' + (versionName ? ' (' + versionName + ')' : '') + '.');
-    } else if (status === 'desligado') {
-      setUpdateStatus('Verificação de atualizações indisponível nesta versão.');
-    } else if (status === 'erro') {
-      setUpdateStatus('Sem ligação. Tenta novamente mais tarde.');
-    }
-  };
 
   function checkForUpdates() {
     var bridge = window.UpdateBridge;
@@ -816,7 +794,6 @@
 
   function installUpdate() {
     if (!updateApkUrl) return;
-    setUpdateStatus('A abrir a transferência da nova versão…');
     var bridge = window.UpdateBridge;
     if (bridge && typeof bridge.install === 'function') {
       bridge.install(updateApkUrl);
@@ -826,10 +803,6 @@
   }
 
   window.onUpdateAvailable = function (versionName, apkUrl) {
-    var key = String(versionName || apkUrl || '');
-    var dismissed = '';
-    try { dismissed = localStorage.getItem(LS_UPDATE_DISMISSED) || ''; } catch (err) { /* sem persistência */ }
-    if (key && dismissed === key) return;
     showUpdate(versionName, apkUrl);
   };
 
@@ -908,26 +881,7 @@
   document.getElementById('btn-resume').addEventListener('click', function () { setPaused(false); });
   document.getElementById('btn-quit').addEventListener('click', quitToMenu);
 
-  var btnCheckUpdates = document.getElementById('btn-check-updates');
-  if (btnCheckUpdates) {
-    btnCheckUpdates.addEventListener('click', function () {
-      var bridge = window.UpdateBridge;
-      if (!bridge || typeof bridge.check !== 'function') {
-        setUpdateStatus('A verificação de atualizações só funciona na app instalada.');
-        return;
-      }
-      setUpdateStatus('A procurar atualizações…');
-      checkForUpdates();
-    });
-  }
-
   document.getElementById('btn-update-now').addEventListener('click', installUpdate);
-  document.getElementById('btn-update-later').addEventListener('click', function () {
-    if (updateKey) {
-      try { localStorage.setItem(LS_UPDATE_DISMISSED, updateKey); } catch (err) { /* sem persistência */ }
-    }
-    hideUpdate();
-  });
 
   document.addEventListener('pointerdown', unlockAudio, { once: true });
 

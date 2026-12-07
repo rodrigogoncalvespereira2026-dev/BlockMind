@@ -85,16 +85,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Nome da versão instalada, para mostrar ao utilizador. */
-    private String installedVersionName() {
-        try {
-            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
-            return info.versionName == null ? "" : info.versionName;
-        } catch (Exception err) {
-            return "";
-        }
-    }
-
     /** Lê e devolve o manifesto de versões, ou null se não for possível. */
     private JSONObject fetchManifest(String address) {
         HttpURLConnection connection = null;
@@ -135,24 +125,6 @@ public class MainActivity extends Activity {
         });
     }
 
-    /**
-     * Diz ao jogo como correu a verificação, para ele poder mostrar o estado
-     * ("já tens a versão mais recente", "sem ligação", ...) na linha de
-     * Atualizações das definições.
-     */
-    private void notifyUpdateResult(final String status, final String versionName) {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                if (webView == null) return;
-                String script = "window.onUpdateResult("
-                        + JSONObject.quote(status) + ","
-                        + JSONObject.quote(versionName == null ? "" : versionName) + ");";
-                webView.evaluateJavascript(script, null);
-            }
-        });
-    }
-
     /** Interface exposta ao jogo como window.UpdateBridge. */
     private class UpdateBridge {
 
@@ -163,10 +135,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void check() {
-            if (UPDATE_MANIFEST_URL.isEmpty()) {
-                notifyUpdateResult("desligado", "");
-                return;
-            }
+            if (UPDATE_MANIFEST_URL.isEmpty()) return;
             synchronized (this) {
                 if (updateCheckRunning) return;
                 updateCheckRunning = true;
@@ -177,20 +146,11 @@ public class MainActivity extends Activity {
                 public void run() {
                     try {
                         JSONObject manifest = fetchManifest(UPDATE_MANIFEST_URL);
-                        if (manifest == null) {
-                            notifyUpdateResult("erro", "");
-                            return;
-                        }
-                        if (manifest.optInt("versionCode", 0) <= installedVersionCode()) {
-                            notifyUpdateResult("atualizado", installedVersionName());
-                            return;
-                        }
+                        if (manifest == null) return;
+                        if (manifest.optInt("versionCode", 0) <= installedVersionCode()) return;
 
                         String apkUrl = manifest.optString("apkUrl", "");
-                        if (apkUrl.isEmpty()) {
-                            notifyUpdateResult("erro", "");
-                            return;
-                        }
+                        if (apkUrl.isEmpty()) return;
 
                         notifyUpdateAvailable(manifest.optString("versionName", ""), apkUrl);
                     } finally {

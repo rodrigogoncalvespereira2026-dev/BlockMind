@@ -638,6 +638,14 @@
       showFloatingScore('+' + gained + (bonus > 0 ? ' bónus!' : ''));
       playClear(count);
       vibrate(count > 1 ? [20, 40, 35] : 22);
+
+      // Linha completa fica toda com a cor da peça que a fechou (como no Block
+      // Blast) e só depois é que desaparece.
+      for (var t = 0; t < lines.cells.length; t++) {
+        state.board[lines.cells[t]] = piece.color;
+      }
+      renderBoard();
+
       burstLines(lines);
 
       for (var i = 0; i < lines.cells.length; i++) {

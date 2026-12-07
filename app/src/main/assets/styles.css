@@ -745,13 +745,14 @@ body.is-playing .bg-fx { display: none; }
     0 0 18px -4px rgba(255, 255, 255, 0.5);
 }
 
-/* Encaixe inválido: uma camada por cima do fantasma que só muda de opacidade.
-   O desenho dos blocos arrastados fica intacto (nada para repintar). */
-.ghost-tint {
+/* Encaixe inválido: cada bloco arrastado ganha a sua própria camada de aviso,
+   por isso o vermelho segue o formato da peça. Só a opacidade muda, o desenho
+   dos blocos fica intacto (nada para repintar). */
+.pcell-tint {
   position: absolute;
   inset: 0;
   z-index: 1;
-  border-radius: 10px;
+  border-radius: inherit;
   background: rgba(255, 93, 114, 0.42);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.28);
   opacity: 0;
@@ -759,7 +760,7 @@ body.is-playing .bg-fx { display: none; }
   pointer-events: none;
 }
 
-.ghost-tint.is-on { opacity: 1; }
+.ghost--bad .pcell-tint { opacity: 1; }
 
 .cell.clearing::before { animation: blockClear 0.3s cubic-bezier(0.3, 0.7, 0.35, 1) forwards; }
 
@@ -955,6 +956,7 @@ body.is-playing .bg-fx { display: none; }
 }
 
 .pcell {
+  position: relative;
   background:
     radial-gradient(76% 48% at 50% 4%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 72%),
     radial-gradient(120% 100% at 16% 6%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 56%),

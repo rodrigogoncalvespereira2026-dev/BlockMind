@@ -140,7 +140,6 @@
   var ghostEl = null;
   var rafId = 0;
   var pendingMove = null;
-  var tintEl = null;
 
   /* ------------------ Utilitários ------------------ */
 
@@ -581,9 +580,16 @@
 
     ghostEl = buildPieceNode(piece, cell);
     ghostEl.classList.add('ghost');
-    tintEl = document.createElement('span');
-    tintEl.className = 'ghost-tint';
-    ghostEl.appendChild(tintEl);
+
+    // Uma camada de aviso dentro de cada bloco: o vermelho acompanha o formato
+    // da peça em vez de ser um retângulo por cima do espaço todo.
+    var filled = ghostEl.querySelectorAll('.pcell');
+    for (var f = 0; f < filled.length; f++) {
+      var tint = document.createElement('span');
+      tint.className = 'pcell-tint';
+      filled[f].appendChild(tint);
+    }
+
     document.body.appendChild(ghostEl);
     drag.pieceEl.classList.add('is-dragging');
     boardEl.classList.add('is-dragging');
@@ -630,9 +636,9 @@
       d.row = row;
       d.col = col;
       d.valid = overBoard && canPlace(d.piece, row, col);
-      // Aviso de encaixe inválido sem mexer no desenho da peça: só a opacidade
-      // de uma camada muda, o que não obriga a repintar os blocos.
-      if (tintEl) tintEl.classList.toggle('is-on', overBoard && !d.valid);
+      // Aviso de encaixe inválido sem mexer no desenho dos blocos: só a
+      // opacidade das camadas de aviso muda.
+      ghostEl.classList.toggle('ghost--bad', overBoard && !d.valid);
 
       var preview = d.valid ? previewClears(d.piece, row, col) : null;
       showPreviewColour(d.piece, preview);
@@ -668,7 +674,6 @@
   function endDrag(commit) {
     if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
     pendingMove = null;
-    tintEl = null;
     if (comboChipEl) comboChipEl.hidden = true;
     clearPreviewMarks();
     window.removeEventListener('pointermove', onPointerMove);

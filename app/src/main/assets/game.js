@@ -138,7 +138,7 @@
   var ghostEl = null;
   var rafId = 0;
   var pendingMove = null;
-  var targetCells = [];
+  var tintEl = null;
 
   /* ------------------ Utilitários ------------------ */
 
@@ -498,6 +498,9 @@
 
     ghostEl = buildPieceNode(piece, cell);
     ghostEl.classList.add('ghost');
+    tintEl = document.createElement('span');
+    tintEl.className = 'ghost-tint';
+    ghostEl.appendChild(tintEl);
     document.body.appendChild(ghostEl);
     drag.pieceEl.classList.add('is-dragging');
     boardEl.classList.add('is-dragging');
@@ -544,7 +547,9 @@
       d.row = row;
       d.col = col;
       d.valid = overBoard && canPlace(d.piece, row, col);
-      markTargets(d.piece, row, col, overBoard, d.valid);
+      // Aviso de encaixe inválido sem mexer no desenho da peça: só a opacidade
+      // de uma camada muda, o que não obriga a repintar os blocos.
+      if (tintEl) tintEl.classList.toggle('is-on', overBoard && !d.valid);
     }
   }
 
@@ -555,31 +560,6 @@
     var point = pendingMove;
     pendingMove = null;
     if (point) moveGhostAt(point.x, point.y);
-  }
-
-  /* Marca no tabuleiro as células onde a peça vai cair. O fantasma mantém
-     sempre o mesmo desenho: quem indica "não cabe" é o realce das células, e
-     assim não há repintura da peça arrastada enquanto o dedo se move. */
-  function clearTargets() {
-    for (var i = 0; i < targetCells.length; i++) {
-      cellEls[targetCells[i]].classList.remove('is-target', 'is-bad');
-    }
-    targetCells.length = 0;
-  }
-
-  function markTargets(piece, row, col, overBoard, valid) {
-    clearTargets();
-    if (!overBoard) return;
-
-    for (var k = 0; k < piece.cells.length; k++) {
-      var r = row + piece.cells[k][0];
-      var c = col + piece.cells[k][1];
-      if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) continue;
-      var at = r * SIZE + c;
-      cellEls[at].classList.add('is-target');
-      if (!valid) cellEls[at].classList.add('is-bad');
-      targetCells.push(at);
-    }
   }
 
   function onPointerMove(event) {
@@ -601,7 +581,7 @@
   function endDrag(commit) {
     if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
     pendingMove = null;
-    clearTargets();
+    tintEl = null;
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('pointercancel', onPointerUp);

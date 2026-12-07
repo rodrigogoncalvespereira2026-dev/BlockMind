@@ -630,17 +630,19 @@
     // pré-visualização: uma peça alinhada em vez de duas desalinhadas.
     var overBoard = row > -d.piece.h && row < SIZE && col > -d.piece.w && col < SIZE;
 
-    // Sobre o tabuleiro a peça assenta exatamente nas células onde vai cair:
-    // há um único desenho da peça, sem cópia de pré-visualização.
-    // Valores inteiros: deslocar a camada em meias unidades obriga o WebView a
-    // voltar a rasterizar o fantasma a cada frame.
-    var gx = Math.round(overBoard ? d.boardRect.left + col * d.cell : freeX);
-    var gy = Math.round(overBoard ? d.boardRect.top + row * d.cell : freeY);
+    // Sobre o tabuleiro a peça anda com o dedo em vez de saltar de célula em
+    // célula: fica presa à célula certa, mas com uma folga de 0,3 célula. O
+    // movimento é contínuo (não há paragens a cada fronteira) e a peça nunca
+    // aparece desalinhada da grelha. O fantasma é uma camada promovida, por
+    // isso o WebView limita-se a deslocá-la no compositor.
+    var snapX = d.boardRect.left + col * d.cell;
+    var snapY = d.boardRect.top + row * d.cell;
+    var slack = d.cell * 0.3;
+    var gx = overBoard ? snapX + clamp(freeX - snapX, -slack, slack) : freeX;
+    var gy = overBoard ? snapY + clamp(freeY - snapY, -slack, slack) : freeY;
 
-    // Só escreve no DOM quando a posição muda mesmo: sobre o tabuleiro a peça
-    // salta de célula em célula, por isso a maioria dos eventos não mexe nada.
-    if (gx !== d.gx || gy !== d.gy) {
-      ghostEl.style.transform = 'translate3d(' + gx + 'px, ' + gy + 'px, 0)';
+    if (d.gx === null || Math.abs(gx - d.gx) > 0.3 || Math.abs(gy - d.gy) > 0.3) {
+      ghostEl.style.transform = 'translate3d(' + gx.toFixed(1) + 'px, ' + gy.toFixed(1) + 'px, 0)';
       d.gx = gx;
       d.gy = gy;
     }

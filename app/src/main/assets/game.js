@@ -140,6 +140,9 @@
   var ghostEl = null;
   var rafId = 0;
   var pendingMove = null;
+  var hintEl = null;
+  var hintRow = -1;
+  var hintCol = -1;
 
   /* ------------------ Utilitários ------------------ */
 
@@ -591,6 +594,16 @@
     }
 
     document.body.appendChild(ghostEl);
+
+    // Sombra de ajuda: aparece no sítio livre mais próximo onde a peça cabe
+    // quando a posição debaixo do dedo está ocupada.
+    hintEl = buildPieceNode(piece, cell);
+    hintEl.classList.add('ghost', 'ghost--hint');
+    hintEl.style.display = 'none';
+    document.body.appendChild(hintEl);
+    hintRow = -1;
+    hintCol = -1;
+
     drag.pieceEl.classList.add('is-dragging');
     boardEl.classList.add('is-dragging');
 
@@ -643,7 +656,49 @@
       var preview = d.valid ? previewClears(d.piece, row, col) : null;
       showPreviewColour(d.piece, preview);
       updateComboChip(preview ? preview.count : 0);
+      showPlacementHint(overBoard && !d.valid ? nearestSpot(d.piece, row, col) : null);
     }
+  }
+
+  /** O sítio livre mais próximo onde a peça cabe. */
+  function nearestSpot(piece, row, col) {
+    var best = null;
+    var bestDist = Infinity;
+
+    for (var r = 0; r <= SIZE - piece.h; r++) {
+      for (var c = 0; c <= SIZE - piece.w; c++) {
+        if (!canPlace(piece, r, c)) continue;
+        var dist = Math.abs(r - row) + Math.abs(c - col);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = { row: r, col: c };
+        }
+      }
+    }
+
+    return best;
+  }
+
+  /* Mostra/refresca a sombra do sítio livre mais próximo. */
+  function showPlacementHint(spot) {
+    if (!hintEl || !drag) return;
+
+    if (!spot) {
+      if (hintEl.style.display !== 'none') hintEl.style.display = 'none';
+      hintRow = -1;
+      hintCol = -1;
+      return;
+    }
+
+    if (hintEl.style.display === 'none') hintEl.style.display = 'grid';
+
+    if (spot.row === hintRow && spot.col === hintCol) return;
+    hintRow = spot.row;
+    hintCol = spot.col;
+
+    var x = Math.round(drag.boardRect.left + spot.col * drag.cell);
+    var y = Math.round(drag.boardRect.top + spot.row * drag.cell);
+    hintEl.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)';
   }
 
   /* Os eventos de toque chegam mais depressa do que o ecrã desenha. Guarda-se o
@@ -682,6 +737,11 @@
 
     if (ghostEl && ghostEl.parentNode) ghostEl.parentNode.removeChild(ghostEl);
     ghostEl = null;
+
+    if (hintEl && hintEl.parentNode) hintEl.parentNode.removeChild(hintEl);
+    hintEl = null;
+    hintRow = -1;
+    hintCol = -1;
 
     var d = drag;
     if (d && d.pieceEl) d.pieceEl.classList.remove('is-dragging');

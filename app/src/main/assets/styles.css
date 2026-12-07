@@ -1017,6 +1017,25 @@ body.is-playing .bg-fx { display: none; }
   margin: 2px;
 }
 
+/* Sombra de ajuda: quando a posição debaixo do dedo está ocupada, contorna a
+   tracejado o sítio livre mais próximo onde a peça cabe. */
+.ghost--hint {
+  z-index: 118;
+  animation: hintPulse 1.15s ease-in-out infinite;
+}
+
+.ghost--hint .pcell {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+  border: 2px dashed rgba(255, 255, 255, 0.6);
+  border-radius: 24%;
+}
+
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 0.95; }
+}
+
 /* Durante o arrasto o bloco perde só o halo exterior ("glow"): é a sombra
    desfocada que obriga o WebView a repintar o fantasma a cada movimento. */
 .ghost .pcell {

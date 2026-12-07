@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
      * Vazio = verificação de atualizações desligada.
      */
     private static final String UPDATE_MANIFEST_URL =
-            "https://raw.githubusercontent.com/rodrigogoncalvespereira2026-dev/BlockMind/main/version.json";
+            "https://blockmind-rq7o.onrender.com/version.json";
 
     private static final int UPDATE_TIMEOUT_MS = 8000;
 

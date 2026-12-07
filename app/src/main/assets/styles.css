@@ -499,6 +499,8 @@ body.is-playing .bg-fx { display: none; }
 
 .screen--game {
   padding: calc(10px + var(--safe-top)) 12px calc(8px + var(--safe-bottom));
+  /* Sem scroll/zoom a competir com o arrasto das peças no WebView. */
+  touch-action: none;
 }
 
 .game-inner {
@@ -556,6 +558,7 @@ body.is-playing .bg-fx { display: none; }
 
 .board-wrap {
   position: relative;
+  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -873,6 +876,8 @@ body.is-playing .bg-fx { display: none; }
   pointer-events: none;
   will-change: transform;
   backface-visibility: hidden;
+  /* Isola o desenho do fantasma do resto da página enquanto ele se move. */
+  contain: layout style;
 }
 
 /* O fantasma usa o desenho normal do bloco (.pcell), só com a margem que
@@ -883,6 +888,15 @@ body.is-playing .bg-fx { display: none; }
   width: auto;
   height: auto;
   margin: 2px;
+}
+
+/* Durante o arrasto o bloco perde só o halo exterior ("glow"): é a sombra
+   desfocada que obriga o WebView a repintar o fantasma a cada movimento. */
+.ghost .pcell {
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.26),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
 /* ---------------- Ecrãs secundários ---------------- */

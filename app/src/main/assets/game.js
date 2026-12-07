@@ -137,6 +137,8 @@
 
   var drag = null;
   var ghostEl = null;
+  var rafId = 0;
+  var pendingMove = null;
 
   /* ------------------ Utilitários ------------------ */
 
@@ -489,6 +491,8 @@
       lift: event.pointerType === 'mouse' ? 0 : cell * 1.15,
       row: null,
       col: null,
+      gx: null,
+      gy: null,
       valid: false
     };
 
@@ -526,7 +530,13 @@
     var gx = overBoard ? d.boardRect.left + col * d.cell : freeX;
     var gy = overBoard ? d.boardRect.top + row * d.cell : freeY;
 
-    ghostEl.style.transform = 'translate3d(' + gx + 'px, ' + gy + 'px, 0)';
+    // Só escreve no DOM quando a posição muda mesmo: sobre o tabuleiro a peça
+    // salta de célula em célula, por isso a maioria dos eventos não mexe nada.
+    if (gx !== d.gx || gy !== d.gy) {
+      ghostEl.style.transform = 'translate3d(' + gx + 'px, ' + gy + 'px, 0)';
+      d.gx = gx;
+      d.gy = gy;
+    }
 
     if (row !== d.row || col !== d.col) {
       d.row = row;
@@ -536,19 +546,34 @@
     }
   }
 
+  /* Os eventos de toque chegam mais depressa do que o ecrã desenha. Guarda-se o
+     último e aplica-se uma vez por frame, em vez de mexer no DOM a cada evento. */
+  function flushPointerMove() {
+    rafId = 0;
+    var point = pendingMove;
+    pendingMove = null;
+    if (point) moveGhostAt(point.x, point.y);
+  }
+
   function onPointerMove(event) {
     if (!drag || event.pointerId !== drag.pointerId) return;
-    moveGhostAt(event.clientX, event.clientY);
+    pendingMove = { x: event.clientX, y: event.clientY };
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(flushPointerMove);
   }
 
   function onPointerUp(event) {
     if (!drag || event.pointerId !== drag.pointerId) return;
+    if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
+    pendingMove = null;
     moveGhostAt(event.clientX, event.clientY);
     endDrag(true);
   }
 
 
   function endDrag(commit) {
+    if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
+    pendingMove = null;
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('pointercancel', onPointerUp);

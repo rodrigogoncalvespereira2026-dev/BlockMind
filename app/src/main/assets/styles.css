@@ -756,8 +756,8 @@ body.is-playing .bg-fx { display: none; }
 
 @keyframes blockClear {
   0%   { transform: scale(1); filter: brightness(1); }
-  32%  { transform: scale(1.18); filter: brightness(2.4) saturate(1.35); }
-  100% { transform: scale(0.1) rotate(9deg); opacity: 0; filter: brightness(2.8); }
+  32%  { transform: scale(1.16); filter: brightness(1.55) saturate(1.2); }
+  100% { transform: scale(0.1) rotate(9deg); opacity: 0; filter: brightness(1.9); }
 }
 
 /* Aviso de combo / linha a limpar, por baixo do tabuleiro */

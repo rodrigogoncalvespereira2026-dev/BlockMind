@@ -694,24 +694,27 @@
       playClear(count);
       vibrate(count > 1 ? [20, 40, 35] : 22);
 
-      // Linha completa fica toda com a cor da peça que a fechou (como no Block
-      // Blast) e só depois é que desaparece.
+      // 1) A linha/coluna completa fica toda com a cor da peça que a fechou.
       for (var t = 0; t < lines.cells.length; t++) {
         state.board[lines.cells[t]] = piece.color;
       }
       renderBoard();
 
-      burstLines(lines);
-
-      for (var i = 0; i < lines.cells.length; i++) {
-        cellEls[lines.cells[i]].classList.add('clearing');
-      }
-
+      // 2) Segura a linha colorida por um instante (senão a animação de limpeza
+      // apagava-a no mesmo frame e não se via cor nenhuma) e só depois a apaga.
       window.setTimeout(function () {
-        for (var j = 0; j < lines.cells.length; j++) state.board[lines.cells[j]] = null;
-        renderBoard();
-        afterMove();
-      }, 300);
+        burstLines(lines);
+
+        for (var i = 0; i < lines.cells.length; i++) {
+          cellEls[lines.cells[i]].classList.add('clearing');
+        }
+
+        window.setTimeout(function () {
+          for (var j = 0; j < lines.cells.length; j++) state.board[lines.cells[j]] = null;
+          renderBoard();
+          afterMove();
+        }, 300);
+      }, 220);
     } else {
       afterMove();
     }

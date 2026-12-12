@@ -66,7 +66,7 @@
   /* ------------------ Preferências guardadas ------------------ */
 
   var DEFAULT_SETTINGS = { sound: true, music: true, vibration: true };
-  var DEFAULT_STATS = { best: 0, games: 0, lines: 0 };
+  var DEFAULT_STATS = { best: 0, games: 0, lines: 0, combo: 0, pieces: 0, points: 0 };
 
   function loadJSON(key, fallback) {
     try {
@@ -90,7 +90,7 @@
   ['sound', 'music', 'vibration'].forEach(function (key) {
     settings[key] = settings[key] !== false;
   });
-  ['best', 'games', 'lines'].forEach(function (key) {
+  Object.keys(DEFAULT_STATS).forEach(function (key) {
     var value = Number(stats[key]);
     stats[key] = Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
   });
@@ -131,6 +131,8 @@
     pieces: [null, null, null],
     score: 0,
     lines: 0,
+    bestCombo: 0,
+    blocks: 0,
     busy: false,
     paused: false,
     over: false
@@ -270,10 +272,18 @@
     gameBestEl.textContent = fmt(stats.best);
   }
 
+  /** Média de pontos por partida (0 quando ainda não acabou nenhuma). */
+  function averageScore() {
+    return stats.games > 0 ? Math.round(stats.points / stats.games) : 0;
+  }
+
   function renderStats() {
     document.getElementById('stat-best').textContent = fmt(stats.best);
     document.getElementById('stat-games').textContent = fmt(stats.games);
     document.getElementById('stat-lines').textContent = fmt(stats.lines);
+    document.getElementById('stat-combo').textContent = stats.combo > 0 ? '×' + fmt(stats.combo) : '—';
+    document.getElementById('stat-pieces').textContent = fmt(stats.pieces);
+    document.getElementById('stat-avg').textContent = fmt(averageScore());
   }
 
   function updateScore() {
@@ -527,6 +537,8 @@
     state.board = new Array(SIZE * SIZE).fill(null);
     state.score = 0;
     state.lines = 0;
+    state.bestCombo = 0;
+    state.blocks = 0;
     state.busy = false;
     state.paused = false;
     state.over = false;
@@ -774,6 +786,7 @@
 
     state.pieces[index] = null;
     state.score += piece.cells.length;
+    state.blocks += piece.cells.length;
 
     renderBoard(popped);
     renderTray(false);
@@ -790,6 +803,7 @@
 
       state.score += gained;
       state.lines += count;
+      if (count > state.bestCombo) state.bestCombo = count;
       updateScore();
       showFloatingScore('+' + gained + (bonus > 0 ? ' bónus!' : ''));
       playClear(count);
@@ -915,11 +929,20 @@
     if (isRecord) stats.best = state.score;
     stats.games += 1;
     stats.lines += state.lines;
+    stats.pieces += state.blocks;
+    stats.points += state.score;
+    if (state.bestCombo > stats.combo) stats.combo = state.bestCombo;
     saveJSON(LS_STATS, stats);
 
     overScoreEl.textContent = fmt(state.score);
     overRecordEl.hidden = !isRecord;
-    overMetaEl.textContent = 'Recorde pessoal: ' + fmt(stats.best) + ' · Linhas nesta partida: ' + fmt(state.lines);
+    var parts = [
+      state.lines + (state.lines === 1 ? ' linha' : ' linhas') + ' nesta partida',
+      state.blocks + (state.blocks === 1 ? ' bloco colocado' : ' blocos colocados')
+    ];
+    if (state.bestCombo > 1) parts.push('melhor combo ×' + state.bestCombo);
+    parts.push('recorde ' + fmt(stats.best));
+    overMetaEl.textContent = parts.join(' · ');
 
     playGameOver();
     vibrate([30, 60, 30, 60, 60]);
@@ -1008,7 +1031,7 @@
   }
 
   function resetProgress() {
-    stats = { best: 0, games: 0, lines: 0 };
+    stats = Object.assign({}, DEFAULT_STATS);
     saveJSON(LS_STATS, stats);
     renderStats();
     updateBestUI();

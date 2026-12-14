@@ -184,6 +184,56 @@
     return audioCtx;
   }
 
+  /* Sons reais do Block Blast (0,17 s colocar, 0,69 s limpar, 0,23 s combo).
+     Vêm em base64 no sfx.js e são descodificados para o mesmo AudioContext. */
+  var SFX_KEYS = ['place', 'clear', 'combo'];
+  var sfxBuffers = {};
+  var sfxLoading = false;
+
+  function base64ToBuffer(base64) {
+    var binary = window.atob(base64);
+    var len = binary.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function loadSfx() {
+    if (sfxLoading || !window.BlockMindSfx) return;
+    var ctx = ensureAudio();
+    if (!ctx || typeof ctx.decodeAudioData !== 'function' || typeof window.atob !== 'function') return;
+    sfxLoading = true;
+    SFX_KEYS.forEach(function (key) {
+      var data = window.BlockMindSfx[key];
+      if (!data) return;
+      try {
+        var decoded = ctx.decodeAudioData(base64ToBuffer(data));
+        if (decoded && typeof decoded.then === 'function') {
+          decoded.then(function (buffer) {
+            sfxBuffers[key] = buffer;
+          }, function () { /* fica o som sintetizado */ });
+        }
+      } catch (err) { /* fica o som sintetizado */ }
+    });
+  }
+
+  function playSample(key, options) {
+    if (!settings.sound) return false;
+    var buffer = sfxBuffers[key];
+    if (!buffer) { loadSfx(); return false; }
+    var ctx = ensureAudio();
+    if (!ctx) return false;
+    var opts = options || {};
+    var src = ctx.createBufferSource();
+    src.buffer = buffer;
+    if (opts.rate) src.playbackRate.value = opts.rate;
+    var gain = ctx.createGain();
+    gain.gain.value = opts.vol == null ? 0.6 : opts.vol;
+    src.connect(gain).connect(ctx.destination);
+    src.start(ctx.currentTime + (opts.delay || 0));
+    return true;
+  }
+
   function tone(freq, options) {
     if (!settings.sound) return;
     var opts = options || {};
@@ -207,9 +257,16 @@
     osc.stop(start + dur + 0.03);
   }
 
-  function playPlace() { tone(523.25, { dur: 0.1, vol: 0.08 }); }
+  function playPlace() {
+    if (playSample('place', { vol: 0.7 })) return;
+    tone(523.25, { dur: 0.1, vol: 0.08 });
+  }
 
   function playClear(count) {
+    if (playSample('clear', { vol: 0.75, rate: 1 + Math.min(count - 1, 3) * 0.05 })) {
+      if (count > 1) playSample('combo', { vol: 0.6, delay: 0.03 });
+      return;
+    }
     var notes = [587.33, 739.99, 880, 1174.66];
     var total = Math.min(notes.length, 1 + count);
     for (var i = 0; i < total; i++) {
@@ -253,7 +310,7 @@
     if (!musicShouldPlay()) musicStep = 0;
   }
 
-  function unlockAudio() { ensureAudio(); }
+  function unlockAudio() { ensureAudio(); loadSfx(); }
 
   /* ------------------ Navegação ------------------ */
 

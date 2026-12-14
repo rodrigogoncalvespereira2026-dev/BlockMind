@@ -10,16 +10,19 @@
   var LS_SETTINGS = 'blockmind.settings.v1';
   var LS_STATS = 'blockmind.stats.v1';
 
-  var COLORS = ['#4ad9e4', '#7d9bff', '#a97bf5', '#ff9a5c', '#ffd25e', '#5fdc9b', '#ff7aa8'];
+  /* Paleta medida no ícone oficial do Block Blast (11.1.8): vermelho, laranja,
+     amarelo, verde, ciano, azul, violeta e rosa. */
+  var COLORS = ['#d72217', '#e58a0a', '#ffc815', '#20b130', '#12a9bd', '#2f55e8', '#7c3fd8', '#f0448f'];
 
   var GLOW = {
-    '#4ad9e4': 'rgba(74, 217, 228, 0.55)',
-    '#7d9bff': 'rgba(125, 155, 255, 0.55)',
-    '#a97bf5': 'rgba(169, 123, 245, 0.55)',
-    '#ff9a5c': 'rgba(255, 154, 92, 0.5)',
-    '#ffd25e': 'rgba(255, 210, 94, 0.48)',
-    '#5fdc9b': 'rgba(95, 220, 155, 0.5)',
-    '#ff7aa8': 'rgba(255, 122, 168, 0.52)'
+    '#d72217': 'rgba(215, 34, 23, 0.5)',
+    '#e58a0a': 'rgba(229, 138, 10, 0.5)',
+    '#ffc815': 'rgba(255, 200, 21, 0.45)',
+    '#20b130': 'rgba(32, 177, 48, 0.5)',
+    '#12a9bd': 'rgba(18, 169, 189, 0.5)',
+    '#2f55e8': 'rgba(47, 85, 232, 0.55)',
+    '#7c3fd8': 'rgba(124, 63, 216, 0.55)',
+    '#f0448f': 'rgba(240, 68, 143, 0.5)'
   };
 
   var SHAPE_DEFS = [

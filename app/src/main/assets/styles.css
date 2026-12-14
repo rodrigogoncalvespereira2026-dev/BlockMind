@@ -24,6 +24,15 @@
 
   --tcell: clamp(19px, 5.4vw, 27px);
   --radius: 22px;
+
+  /* Bloco ao estilo do jogo original: cantos cortados a 45° e bisel plano
+     (claro em cima, escuro em baixo, sombra nos lados). */
+  --tile-clip: polygon(12% 0%, 88% 0%, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0% 88%, 0% 12%);
+  --tile-bevel:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.45) 12%, rgba(255, 255, 255, 0) 12.5%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.34) 11%, rgba(0, 0, 0, 0) 11.5%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.18) 7%, rgba(0, 0, 0, 0) 7.5%, rgba(0, 0, 0, 0) 92.5%, rgba(0, 0, 0, 0.18) 93%),
+    radial-gradient(88% 66% at 50% 34%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 72%);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -140,12 +149,12 @@ body.is-playing .bg-fx { display: none; }
   animation: blockFloat 9s ease-in-out infinite;
 }
 
-.float-block--1 { top: 16%; left: 12%; background: linear-gradient(150deg, #8df3ea, #22c3b3); animation-delay: -1s; }
-.float-block--2 { top: 26%; right: 14%; width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(150deg, #9dbdff, #5b8cff); animation-delay: -3.4s; }
-.float-block--3 { top: 48%; left: 7%; width: 16px; height: 16px; border-radius: 5px; background: linear-gradient(150deg, #cbb4ff, #a97bf5); animation-delay: -5.1s; }
-.float-block--4 { top: 62%; right: 9%; background: linear-gradient(150deg, #ffb1c9, #ff7aa8); animation-delay: -2.2s; }
-.float-block--5 { bottom: 18%; left: 20%; width: 27px; height: 27px; border-radius: 9px; background: linear-gradient(150deg, #ffe08f, #ffb547); animation-delay: -6.5s; }
-.float-block--6 { bottom: 28%; right: 22%; width: 15px; height: 15px; border-radius: 5px; background: linear-gradient(150deg, #a2f0c4, #42c98a); animation-delay: -4.2s; }
+.float-block--1 { top: 16%; left: 12%; background: linear-gradient(150deg, #7fe9ef, #12a9bd); animation-delay: -1s; }
+.float-block--2 { top: 26%; right: 14%; width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(150deg, #8ba4ff, #2f55e8); animation-delay: -3.4s; }
+.float-block--3 { top: 48%; left: 7%; width: 16px; height: 16px; border-radius: 5px; background: linear-gradient(150deg, #c7a2ff, #7c3fd8); animation-delay: -5.1s; }
+.float-block--4 { top: 62%; right: 9%; background: linear-gradient(150deg, #ffa8c8, #f0448f); animation-delay: -2.2s; }
+.float-block--5 { bottom: 18%; left: 20%; width: 27px; height: 27px; border-radius: 9px; background: linear-gradient(150deg, #ffe59a, #ffb400); animation-delay: -6.5s; }
+.float-block--6 { bottom: 28%; right: 22%; width: 15px; height: 15px; border-radius: 5px; background: linear-gradient(150deg, #a6efbe, #20b130); animation-delay: -4.2s; }
 
 @keyframes blockFloat {
   0%, 100% { transform: translateY(0) rotate(-6deg); }
@@ -383,12 +392,12 @@ body.is-playing .bg-fx { display: none; }
   animation: blockBob 3.4s ease-in-out infinite;
 }
 
-.logo-blocks i:nth-child(1) { background: linear-gradient(150deg, #8df3ea, #22c3b3); animation-delay: 0s; }
-.logo-blocks i:nth-child(2) { background: linear-gradient(150deg, #9dbdff, #5b8cff); animation-delay: 0.18s; height: 24px; border-radius: 8px; }
-.logo-blocks i:nth-child(3) { background: linear-gradient(150deg, #cbb4ff, #a97bf5); animation-delay: 0.36s; }
-.logo-blocks i:nth-child(4) { background: linear-gradient(150deg, #ffb1c9, #ff7aa8); animation-delay: 0.54s; height: 24px; border-radius: 8px; }
-.logo-blocks i:nth-child(5) { background: linear-gradient(150deg, #ffe08f, #ffb547); animation-delay: 0.72s; }
-.logo-blocks i:nth-child(6) { background: linear-gradient(150deg, #a2f0c4, #42c98a); animation-delay: 0.9s; }
+.logo-blocks i:nth-child(1) { background: linear-gradient(150deg, #7fe9ef, #12a9bd); animation-delay: 0s; }
+.logo-blocks i:nth-child(2) { background: linear-gradient(150deg, #8ba4ff, #2f55e8); animation-delay: 0.18s; height: 24px; border-radius: 8px; }
+.logo-blocks i:nth-child(3) { background: linear-gradient(150deg, #c7a2ff, #7c3fd8); animation-delay: 0.36s; }
+.logo-blocks i:nth-child(4) { background: linear-gradient(150deg, #ffa8c8, #f0448f); animation-delay: 0.54s; height: 24px; border-radius: 8px; }
+.logo-blocks i:nth-child(5) { background: linear-gradient(150deg, #ffe59a, #ffb400); animation-delay: 0.72s; }
+.logo-blocks i:nth-child(6) { background: linear-gradient(150deg, #a6efbe, #20b130); animation-delay: 0.9s; }
 
 @keyframes blockBob {
   0%, 100% { transform: translateY(0) rotate(0deg); }
@@ -678,8 +687,8 @@ body.is-playing .bg-fx { display: none; }
   border-radius: 22px;
   overflow: hidden;
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(91, 140, 255, 0.18), rgba(5, 10, 24, 0.96) 72%),
-    #050a18;
+    radial-gradient(120% 90% at 50% 0%, rgba(64, 96, 255, 0.22), rgba(9, 13, 62, 0.97) 72%),
+    #090d3e;
   box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.65);
 }
 
@@ -712,20 +721,14 @@ body.is-playing .bg-fx { display: none; }
 
 .board.is-dragging::after { opacity: 1; }
 
-/* Bloco com brilho superior, bisel e halo colorido */
+/* Bloco com o bisel do jogo original. Só gradientes e clip-path: não há
+   brilhos desfocados a repintar durante o arrasto. */
 .cell.filled::before {
-  background:
-    radial-gradient(76% 48% at 50% 4%, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0) 72%),
-    radial-gradient(120% 100% at 16% 6%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 56%),
-    linear-gradient(166deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.02) 44%, rgba(0, 0, 0, 0.3) 100%),
-    var(--c);
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.5),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.27),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-    inset 0 0 14px rgba(255, 255, 255, 0.14),
-    0 4px 10px -4px rgba(0, 0, 0, 0.7),
-    0 0 15px -4px var(--cg, transparent);
+  border-radius: 10%;
+  -webkit-clip-path: var(--tile-clip);
+  clip-path: var(--tile-clip);
+  background: var(--tile-bevel), var(--c);
+  box-shadow: none;
 }
 
 .cell.pop::before { animation: blockPop 0.3s cubic-bezier(0.25, 1.4, 0.45, 1) both; }
@@ -733,16 +736,8 @@ body.is-playing .bg-fx { display: none; }
 /* Linhas/colunas que vão desaparecer: ficam já na cor da peça que tens na
    mão, enquanto arrastas (pré-visualização do combo). */
 .cell.will-clear::before {
-  background:
-    radial-gradient(76% 48% at 50% 4%, rgba(255, 255, 255, 0.66), rgba(255, 255, 255, 0) 72%),
-    radial-gradient(120% 100% at 16% 6%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 56%),
-    linear-gradient(166deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.02) 44%, rgba(0, 0, 0, 0.3) 100%),
-    var(--pv);
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.5),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.27),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.45),
-    0 0 18px -4px rgba(255, 255, 255, 0.5);
+  background: var(--tile-bevel), var(--pv);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
 }
 
 /* Encaixe inválido: cada bloco arrastado ganha a sua própria camada de aviso,
@@ -957,17 +952,11 @@ body.is-playing .bg-fx { display: none; }
 
 .pcell {
   position: relative;
-  background:
-    radial-gradient(76% 48% at 50% 4%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 72%),
-    radial-gradient(120% 100% at 16% 6%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 56%),
-    linear-gradient(166deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.02) 44%, rgba(0, 0, 0, 0.28) 100%),
-    var(--c);
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.48),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.26),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-    0 4px 10px -5px rgba(0, 0, 0, 0.72),
-    0 0 12px -4px var(--cg, transparent);
+  border-radius: 10%;
+  -webkit-clip-path: var(--tile-clip);
+  clip-path: var(--tile-clip);
+  background: var(--tile-bevel), var(--c);
+  box-shadow: none;
 }
 
 .pcell-empty { background: transparent; }
@@ -1029,6 +1018,8 @@ body.is-playing .bg-fx { display: none; }
   box-shadow: none;
   border: 2px dashed rgba(255, 255, 255, 0.6);
   border-radius: 24%;
+  -webkit-clip-path: none;
+  clip-path: none;
 }
 
 @keyframes hintPulse {

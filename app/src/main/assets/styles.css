@@ -22,7 +22,7 @@
 
   --ring: linear-gradient(140deg, rgba(91, 140, 255, 0.7), rgba(169, 123, 245, 0.35) 48%, rgba(255, 122, 168, 0.55));
 
-  --tcell: clamp(19px, 5.4vw, 27px);
+  --tcell: clamp(23px, 7vw, 33px);
   --radius: 22px;
 
   /* Bloco ao estilo do jogo original: cantos cortados a 45° e bisel plano
@@ -245,31 +245,31 @@ body.is-playing .bg-fx { display: none; }
   letter-spacing: 0.045em;
 }
 
-.btn--howto {
-  background:
-    linear-gradient(180deg, rgba(63, 224, 208, 0.2), rgba(91, 140, 255, 0.09)) padding-box,
-    linear-gradient(140deg, rgba(63, 224, 208, 0.75), rgba(91, 140, 255, 0.3)) border-box;
-  color: #e7fbff;
-  box-shadow:
-    0 14px 28px -20px rgba(63, 224, 208, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+/* "Como jogar" e "Estatísticas" ficam lado a lado, em vidro, para o "Jogar"
+   ser o único botão com cor cheia. */
+.menu-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
 }
 
-.btn--howto svg { color: #6ff2e0; }
-
-.btn--stats {
+.menu-row .btn {
+  padding: 14px 10px;
+  gap: 8px;
+  font-size: 0.9rem;
+  border-radius: 16px;
+  color: #dbe7ff;
   background:
-    linear-gradient(180deg, rgba(255, 122, 168, 0.18), rgba(255, 154, 92, 0.08)) padding-box,
-    linear-gradient(140deg, rgba(255, 122, 168, 0.7), rgba(255, 178, 122, 0.35)) border-box;
-  color: #fff0f5;
-  box-shadow:
-    0 14px 28px -20px rgba(255, 122, 168, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03)) padding-box,
+    linear-gradient(140deg, rgba(111, 224, 255, 0.45), rgba(169, 123, 245, 0.3)) border-box;
+  box-shadow: 0 14px 30px -24px #000, inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.btn--stats svg { color: #ffb27a; }
+.btn--howto svg { color: #6ee7ff; }
+.btn--stats svg { color: #ff9fc4; }
 
 .btn--danger {
+  color: #fff5f7;
   background:
     linear-gradient(180deg, #ff7d8f, #e03c55) padding-box,
     linear-gradient(140deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.05)) border-box;
@@ -590,11 +590,15 @@ body.is-playing .bg-fx { display: none; }
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding-left: 4px;
+  padding: 6px 12px 5px;
   line-height: 1.05;
+  border-radius: 15px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
-.hud--right { align-items: flex-end; padding: 0 4px 0 0; }
+.hud--right { align-items: flex-end; padding: 6px 12px 5px; }
 
 .hud-label {
   color: var(--muted);
@@ -639,7 +643,7 @@ body.is-playing .bg-fx { display: none; }
   width: min(104vw, 500px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(111, 140, 255, 0.3), rgba(169, 123, 245, 0.14) 46%, transparent 72%);
+  background: radial-gradient(circle, rgba(111, 140, 255, 0.22), rgba(169, 123, 245, 0.1) 46%, transparent 72%);
   pointer-events: none;
   z-index: 0;
 }
@@ -649,14 +653,13 @@ body.is-playing .bg-fx { display: none; }
   z-index: 1;
   width: min(92vw, 440px);
   aspect-ratio: 1;
-  padding: 5px;
-  border-radius: 26px;
-  background: linear-gradient(145deg, #6ee7ff, #6f8cff 32%, #b07bff 64%, #ff8fb8 100%);
+  padding: 4px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #6ee7ff, #6f8cff 38%, #a97bf5 78%, #f092c4 100%);
   box-shadow:
-    0 30px 58px -28px #000,
-    0 0 36px -10px rgba(111, 140, 255, 0.6),
-    0 0 22px -12px rgba(255, 143, 184, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    0 26px 52px -30px #000,
+    0 0 28px -14px rgba(111, 140, 255, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .board-frame.is-flashing { animation: frameFlash 0.52s ease-out; }
@@ -671,8 +674,8 @@ body.is-playing .bg-fx { display: none; }
 .board-frame::after {
   content: "";
   position: absolute;
-  inset: 3px;
-  border-radius: 23px;
+  inset: 2px;
+  border-radius: 21px;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.55);
   pointer-events: none;
 }
@@ -694,15 +697,18 @@ body.is-playing .bg-fx { display: none; }
 
 .cell { position: relative; }
 
+/* Casa vazia com o mesmo recorte dos blocos, um pouco mais discreta. */
 .cell::before {
   content: "";
   position: absolute;
   inset: 2px;
-  border-radius: 26%;
+  border-radius: 10%;
+  -webkit-clip-path: var(--tile-clip);
+  clip-path: var(--tile-clip);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+    linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02));
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
     inset 0 1px 2px rgba(0, 0, 0, 0.24);
 }
 
@@ -916,8 +922,13 @@ body.is-playing .bg-fx { display: none; }
   justify-items: center;
   gap: 8px;
   min-height: calc(var(--tcell) * 4 + 26px);
-  padding: 4px 0 2px;
-  margin-bottom: clamp(26px, 11vh, 88px);
+  padding: 8px 6px;
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.018));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 36px -30px #000, inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  margin-bottom: clamp(10px, 3vh, 26px);
 }
 
 .slot {
@@ -1247,7 +1258,7 @@ body.is-playing .bg-fx { display: none; }
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 20px 18px;
+  padding: 18px 16px;
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: var(--radius);
@@ -1313,7 +1324,7 @@ body.is-playing .bg-fx { display: none; }
 }
 
 .stat-card--wide .stat-value {
-  font-size: 2.9rem;
+  font-size: 2.45rem;
   line-height: 1.05;
   background: linear-gradient(120deg, #ffffff, #cfe0ff 42%, #c8aaff 72%, #ffb6cf);
   -webkit-background-clip: text;
@@ -1326,7 +1337,7 @@ body.is-playing .bg-fx { display: none; }
 .stat-card--games,
 .stat-card--lines,
 .stat-card--combo,
-.stat-card--pieces { padding: 18px 16px; }
+.stat-card--pieces { padding: 16px 14px; }
 
 .stat-card--games { --accent: 63, 224, 208; --accent-1: #d8fff9; --accent-2: #6ff2e0; }
 .stat-card--lines { --accent: 255, 154, 92; --accent-1: #ffe6c9; --accent-2: #ffab6b; }
@@ -1351,6 +1362,14 @@ body.is-playing .bg-fx { display: none; }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.stats-note {
+  margin: 2px 6px 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: center;
 }
 
 /* Média: uma faixa em baixo, com o rótulo e o número lado a lado. */

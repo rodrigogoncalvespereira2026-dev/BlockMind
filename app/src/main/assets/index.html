@@ -76,28 +76,58 @@
             </span>
             <span class="button-label">Jogar</span>
           </button>
-          <button class="menu-button blue" id="btn-howto">
-            <span class="button-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9.2"/>
-                <path d="M9.4 9.1a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.1-2.6 3.8"/>
-                <circle cx="12" cy="17.2" r="0.95" fill="currentColor" stroke="none"/>
-              </svg>
-            </span>
-            <span class="button-label">Como jogar</span>
-            <span class="button-arrow" aria-hidden="true">›</span>
-          </button>
-          <button class="menu-button purple" id="btn-stats">
+          <button class="menu-button purple" id="btn-challenges">
             <span class="button-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor">
+                <path d="M12 2.6l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.1l6.1-.9z"/>
+              </svg>
+            </span>
+            <span class="button-label">Desafios</span>
+            <span class="button-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="menu-button green" id="btn-themes">
+            <span class="button-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3.4a8.6 8.6 0 1 0 0 17.2c1.5 0 2-1 1.4-2.1-.7-1.3.2-2.6 1.7-2.6h1.7a3.4 3.4 0 0 0 3.4-3.4c0-5-3.7-9.1-8.2-9.1z"/>
+                <circle cx="8.4" cy="10.2" r="1.1" fill="currentColor" stroke="none"/>
+                <circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/>
+                <circle cx="15.7" cy="10.2" r="1.1" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <span class="button-label">Temas</span>
+            <span class="button-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="menu-button daily" id="btn-daily">
+            <span class="button-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.8" y="5.4" width="16.4" height="15" rx="2.6"/>
+                <path d="M3.8 10h16.4M8.4 3.4v3.6M15.6 3.4v3.6"/>
+                <circle cx="8.6" cy="14" r="1.1" fill="currentColor" stroke="none"/>
+                <circle cx="12" cy="14" r="1.1" fill="currentColor" stroke="none"/>
+                <circle cx="15.4" cy="14" r="1.1" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <span class="button-label">Missões diárias</span>
+            <span class="notification" id="daily-indicator">NOVO</span>
+          </button>
+          <div class="menu-row">
+            <button class="btn" id="btn-howto">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M9.4 9.1a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.1-2.6 3.8"/>
+                <circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>Como jogar</span>
+            </button>
+            <button class="btn" id="btn-stats">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                 <rect x="4" y="12.5" width="4.2" height="7.5" rx="1.6"/>
                 <rect x="9.9" y="8" width="4.2" height="12" rx="1.6"/>
                 <rect x="15.8" y="4" width="4.2" height="16" rx="1.6"/>
               </svg>
-            </span>
-            <span class="button-label">Estatísticas</span>
-            <span class="button-arrow" aria-hidden="true">›</span>
-          </button>
+              <span>Estatísticas</span>
+            </button>
+          </div>
         </nav>
       </div>
 
@@ -297,6 +327,62 @@
             </li>
           </ol>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= DESAFIOS ================= -->
+    <section class="screen screen--panel" id="screen-challenges">
+      <header class="panel-head">
+        <button class="btn btn--back" data-back="menu" aria-label="Voltar ao menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 5.5L8 12l6.5 6.5"/>
+          </svg>
+          <span>Voltar</span>
+        </button>
+        <h2>Desafios</h2>
+        <span></span>
+      </header>
+      <div class="panel-body">
+        <p class="panel-note" id="challenges-summary">0 de 5 concluídos</p>
+        <div class="task-list" id="challenges-list"></div>
+        <p class="stats-note">Contam as estatísticas guardadas neste telemóvel. Podes apagá-las nas definições.</p>
+      </div>
+    </section>
+
+    <!-- ================= TEMAS ================= -->
+    <section class="screen screen--panel" id="screen-themes">
+      <header class="panel-head">
+        <button class="btn btn--back" data-back="menu" aria-label="Voltar ao menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 5.5L8 12l6.5 6.5"/>
+          </svg>
+          <span>Voltar</span>
+        </button>
+        <h2>Temas</h2>
+        <span></span>
+      </header>
+      <div class="panel-body">
+        <div class="theme-grid" id="theme-grid"></div>
+        <p class="stats-note">O tema muda o fundo e o botão Jogar. Fica guardado neste telemóvel.</p>
+      </div>
+    </section>
+
+    <!-- ================= MISSÕES DIÁRIAS ================= -->
+    <section class="screen screen--panel" id="screen-daily">
+      <header class="panel-head">
+        <button class="btn btn--back" data-back="menu" aria-label="Voltar ao menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 5.5L8 12l6.5 6.5"/>
+          </svg>
+          <span>Voltar</span>
+        </button>
+        <h2>Missões diárias</h2>
+        <span></span>
+      </header>
+      <div class="panel-body">
+        <p class="panel-note" id="daily-streak">Ainda sem jogos hoje</p>
+        <div class="task-list" id="daily-list"></div>
+        <p class="stats-note">As missões voltam a zero à meia-noite. A sequência conta os dias seguidos com pelo menos uma partida.</p>
       </div>
     </section>
 

@@ -9,6 +9,7 @@
   var SIZE = 8;
   var LS_SETTINGS = 'blockmind.settings.v1';
   var LS_STATS = 'blockmind.stats.v1';
+  var LS_DAILY = 'blockmind.daily.v1';
 
   /* Paleta medida no ícone oficial do Block Blast (11.1.8): vermelho, laranja,
      amarelo, verde, ciano, azul, violeta e rosa. */
@@ -68,8 +69,9 @@
 
   /* ------------------ Preferências guardadas ------------------ */
 
-  var DEFAULT_SETTINGS = { sound: true, music: true, vibration: true };
+  var DEFAULT_SETTINGS = { sound: true, music: true, vibration: true, theme: 'neon' };
   var DEFAULT_STATS = { best: 0, games: 0, lines: 0, combo: 0, pieces: 0, points: 0 };
+  var DEFAULT_DAILY = { date: '', games: 0, lines: 0, points: 0, streak: 0, lastDate: '' };
 
   function loadJSON(key, fallback) {
     try {
@@ -89,6 +91,7 @@
 
   var settings = loadJSON(LS_SETTINGS, DEFAULT_SETTINGS);
   var stats = loadJSON(LS_STATS, DEFAULT_STATS);
+  var daily = loadJSON(LS_DAILY, DEFAULT_DAILY);
 
   ['sound', 'music', 'vibration'].forEach(function (key) {
     settings[key] = settings[key] !== false;
@@ -97,6 +100,12 @@
     var value = Number(stats[key]);
     stats[key] = Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
   });
+  ['games', 'lines', 'points', 'streak'].forEach(function (key) {
+    var value = Number(daily[key]);
+    daily[key] = Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  });
+  if (typeof daily.date !== 'string') daily.date = '';
+  if (typeof daily.lastDate !== 'string') daily.lastDate = '';
 
   /* ------------------ Elementos ------------------ */
 
@@ -321,8 +330,14 @@
     for (var i = 0; i < screens.length; i++) {
       screens[i].classList.toggle('is-active', screens[i].id === 'screen-' + name);
     }
-    if (name === 'menu') updateBestUI();
+    if (name === 'menu') {
+      updateBestUI();
+      updateDailyBadge();
+    }
     if (name === 'stats') renderStats();
+    if (name === 'challenges') renderChallenges();
+    if (name === 'themes') renderThemes();
+    if (name === 'daily') renderDaily();
     if (name === 'game') requestAnimationFrame(fitBoard);
     syncMusic();
   }
@@ -349,6 +364,181 @@
   function updateScore() {
     gameScoreEl.textContent = fmt(state.score);
     gameBestEl.textContent = fmt(Math.max(stats.best, state.score));
+  }
+
+  /* ------------------ Desafios e missões ------------------ */
+
+  var CHALLENGES = [
+    { label: 'Jogador persistente', hint: 'Termina 10 partidas', target: 10, stat: 'games' },
+    { label: 'Mestre das linhas', hint: 'Limpa 50 linhas', target: 50, stat: 'lines' },
+    { label: 'Combo especial', hint: 'Limpa 3 linhas na mesma jogada', target: 3, stat: 'combo' },
+    { label: 'Mestre dos blocos', hint: 'Coloca 300 blocos', target: 300, stat: 'pieces' },
+    { label: 'Pontuação de elite', hint: 'Chega aos 5000 pontos', target: 5000, stat: 'best' }
+  ];
+
+  var DAILY_MISSIONS = [
+    { label: 'Joga uma partida', hint: '1 partida hoje', target: 1, stat: 'games' },
+    { label: 'Limpa linhas', hint: '6 linhas hoje', target: 6, stat: 'lines' },
+    { label: 'Faz pontos', hint: '300 pontos hoje', target: 300, stat: 'points' }
+  ];
+
+  function renderTaskList(container, items) {
+    container.innerHTML = '';
+    var done = 0;
+
+    items.forEach(function (item) {
+      var value = Math.min(item.value, item.target);
+      var complete = item.value >= item.target;
+      if (complete) done += 1;
+
+      var task = document.createElement('div');
+      task.className = 'task' + (complete ? ' is-done' : '');
+
+      var head = document.createElement('div');
+      head.className = 'task-head';
+      var title = document.createElement('span');
+      title.textContent = item.label;
+      var amount = document.createElement('span');
+      amount.className = 'task-value';
+      amount.textContent = complete ? 'Concluído' : fmt(value) + ' / ' + fmt(item.target);
+      head.appendChild(title);
+      head.appendChild(amount);
+
+      var hint = document.createElement('p');
+      hint.className = 'task-hint';
+      hint.textContent = item.hint;
+
+      var bar = document.createElement('div');
+      bar.className = 'task-bar';
+      var fill = document.createElement('div');
+      fill.className = 'task-fill';
+      fill.style.width = Math.round((value / item.target) * 100) + '%';
+      bar.appendChild(fill);
+
+      task.appendChild(head);
+      task.appendChild(hint);
+      task.appendChild(bar);
+      container.appendChild(task);
+    });
+
+    return done;
+  }
+
+  function renderChallenges() {
+    var items = CHALLENGES.map(function (item) {
+      return { label: item.label, hint: item.hint, target: item.target, value: stats[item.stat] };
+    });
+    var done = renderTaskList(document.getElementById('challenges-list'), items);
+    document.getElementById('challenges-summary').textContent = done + ' de ' + items.length + ' concluídos';
+  }
+
+  function todayKey(offsetDays) {
+    var date = new Date();
+    if (offsetDays) date.setDate(date.getDate() + offsetDays);
+    var local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  }
+
+  /** Repõe as missões quando muda o dia; a sequência fica guardada. */
+  function rollDaily() {
+    var key = todayKey();
+    if (daily.date === key) return;
+    daily.date = key;
+    daily.games = 0;
+    daily.lines = 0;
+    daily.points = 0;
+    saveJSON(LS_DAILY, daily);
+  }
+
+  function registerGameStart() {
+    rollDaily();
+    if (daily.games === 0) {
+      daily.streak = daily.lastDate === todayKey(-1) ? daily.streak + 1 : 1;
+      daily.lastDate = daily.date;
+    }
+    daily.games += 1;
+    saveJSON(LS_DAILY, daily);
+  }
+
+  function addDaily(points, lines) {
+    rollDaily();
+    daily.points += points;
+    daily.lines += lines;
+    saveJSON(LS_DAILY, daily);
+  }
+
+  function dailyAllDone() {
+    return DAILY_MISSIONS.every(function (item) { return daily[item.stat] >= item.target; });
+  }
+
+  function updateDailyBadge() {
+    rollDaily();
+    var badge = document.getElementById('daily-indicator');
+    if (badge) badge.hidden = dailyAllDone();
+  }
+
+  function renderDaily() {
+    rollDaily();
+    var items = DAILY_MISSIONS.map(function (item) {
+      return { label: item.label, hint: item.hint, target: item.target, value: daily[item.stat] };
+    });
+    renderTaskList(document.getElementById('daily-list'), items);
+
+    var streakText = 'Ainda sem jogos hoje';
+    if (daily.streak > 1) streakText = daily.streak + ' dias seguidos a jogar';
+    else if (daily.streak === 1) streakText = 'Primeiro dia da sequência';
+    document.getElementById('daily-streak').textContent = streakText;
+    updateDailyBadge();
+  }
+
+  /* ------------------ Temas ------------------ */
+
+  var THEMES = [
+    { key: 'neon', name: 'Neon azul', swatch: 'linear-gradient(140deg, #1b3170, #5b8cff 55%, #a97bf5)' },
+    { key: 'roxo', name: 'Galáxia roxa', swatch: 'linear-gradient(140deg, #2a1658, #a97bf5 55%, #ff7aa8)' },
+    { key: 'verde', name: 'Matrix verde', swatch: 'linear-gradient(140deg, #0b3b2a, #4ad9a5 55%, #7ff0ff)' },
+    { key: 'ouro', name: 'Ouro', swatch: 'linear-gradient(140deg, #3a2508, #ffc94a 55%, #ffe9a8)' }
+  ];
+
+  function applyTheme() {
+    var key = settings.theme || 'neon';
+    if (key === 'neon') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', key);
+  }
+
+  function renderThemes() {
+    var grid = document.getElementById('theme-grid');
+    var current = settings.theme || 'neon';
+    grid.innerHTML = '';
+
+    THEMES.forEach(function (theme) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'theme-choice';
+      button.setAttribute('aria-pressed', theme.key === current ? 'true' : 'false');
+
+      var swatch = document.createElement('span');
+      swatch.className = 'theme-swatch';
+      swatch.style.background = theme.swatch;
+
+      var label = document.createElement('span');
+      label.textContent = theme.name;
+
+      var check = document.createElement('span');
+      check.className = 'theme-check';
+      check.textContent = theme.key === current ? 'Em uso' : 'Escolher';
+
+      button.appendChild(swatch);
+      button.appendChild(label);
+      button.appendChild(check);
+      button.addEventListener('click', function () {
+        settings.theme = theme.key;
+        saveJSON(LS_SETTINGS, settings);
+        applyTheme();
+        renderThemes();
+      });
+      grid.appendChild(button);
+    });
   }
 
   /* ------------------ Tabuleiro ------------------ */
@@ -612,6 +802,7 @@
       }
     }
 
+    registerGameStart();
     refillPieces();
     renderBoard();
     updateScore();
@@ -847,6 +1038,7 @@
     state.pieces[index] = null;
     state.score += piece.cells.length;
     state.blocks += piece.cells.length;
+    addDaily(piece.cells.length, 0);
 
     renderBoard(popped);
     renderTray(false);
@@ -863,6 +1055,7 @@
 
       state.score += gained;
       state.lines += count;
+      addDaily(gained, count);
       if (count > state.bestCombo) state.bestCombo = count;
       updateScore();
       showFloatingScore('+' + gained + (bonus > 0 ? ' bónus!' : ''));
@@ -1093,8 +1286,11 @@
   function resetProgress() {
     stats = Object.assign({}, DEFAULT_STATS);
     saveJSON(LS_STATS, stats);
+    daily = Object.assign({}, DEFAULT_DAILY);
+    saveJSON(LS_DAILY, daily);
     renderStats();
     updateBestUI();
+    updateDailyBadge();
   }
 
   /* ------------------ Eventos ------------------ */
@@ -1110,6 +1306,9 @@
 
   document.getElementById('btn-howto').addEventListener('click', function () { showScreen('howto'); });
   document.getElementById('btn-stats').addEventListener('click', function () { showScreen('stats'); });
+  document.getElementById('btn-challenges').addEventListener('click', function () { showScreen('challenges'); });
+  document.getElementById('btn-themes').addEventListener('click', function () { showScreen('themes'); });
+  document.getElementById('btn-daily').addEventListener('click', function () { showScreen('daily'); });
 
   var backButtons = document.querySelectorAll('[data-back]');
   for (var b = 0; b < backButtons.length; b++) {
@@ -1167,8 +1366,10 @@
 
   /* ------------------ Arranque ------------------ */
 
+  applyTheme();
   renderSettings();
   updateBestUI();
+  updateDailyBadge();
   renderStats();
   renderBoard();
   renderTray(false);
